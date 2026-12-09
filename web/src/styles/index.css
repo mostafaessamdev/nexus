@@ -318,8 +318,9 @@ a { color: inherit; }
   grid-template-columns: repeat(5, 1fr);
   gap: 2px;
   padding: 6px 6px calc(var(--nx-safe-b) + 6px);
-  background: color-mix(in srgb, var(--nx-base) 88%, transparent);
-  backdrop-filter: blur(20px) saturate(140%);
+  /* Opaque on purpose: nothing may be readable through the nav. */
+  background: var(--nx-base);
+  box-shadow: 0 -10px 24px rgba(4, 6, 10, 0.55);
   border-top: 1px solid var(--nx-line);
 }
 .nx-tab {
@@ -338,7 +339,7 @@ a { color: inherit; }
 }
 .nx-tab[aria-current='page'] { color: #a9c3ff; background: var(--nx-blue-soft); }
 
-.nx-main { min-width: 0; display: flex; flex-direction: column; padding-bottom: 86px; }
+.nx-main { min-width: 0; display: flex; flex-direction: column; padding-bottom: calc(96px + var(--nx-safe-b)); }
 
 .nx-topbar {
   position: sticky;
