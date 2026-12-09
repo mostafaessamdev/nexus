@@ -7,10 +7,5 @@
       "maxDuration": 60,
       "memory": 1024
     }
-  },
-  "routes": [
-    { "src": "/api/(.*)", "dest": "/api/ai" },
-    { "handle": "filesystem" },
-    { "src": "/.*", "dest": "/index.html" }
-  ]
+  }
 }
