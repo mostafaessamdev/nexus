@@ -1,6 +1,10 @@
 import type { AiSuccess, Detail, Lang, Status } from './types';
 
-const ENDPOINT = '/api/ai';
+// On GitHub Pages the app is served from a different origin than the API, so the
+// backend URL is baked in at build time. Empty means same-origin (Vercel / local).
+const RAW_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? '').trim();
+const API_BASE = RAW_BASE.replace(/\/+$/, '');
+const ENDPOINT = `${API_BASE}/api/ai`;
 
 export class NexusApiError extends Error {
   code: string;

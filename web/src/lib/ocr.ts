@@ -12,10 +12,12 @@ const workers = new Map<OcrLangSet, Promise<Worker>>();
 function getWorker(langs: OcrLangSet, onProgress: (value: number) => void): Promise<Worker> {
   const existing = workers.get(langs);
   if (existing) return existing;
+  // BASE_URL keeps the worker and language data working under the /nexus/ subpath.
+  const assetBase = `${import.meta.env.BASE_URL}tesseract/`;
   const created = createWorker(langs, 1, {
-    workerPath: '/tesseract/worker.min.js',
-    corePath: '/tesseract/core',
-    langPath: '/tesseract/lang',
+    workerPath: `${assetBase}worker.min.js`,
+    corePath: `${assetBase}core`,
+    langPath: `${assetBase}lang`,
     gzip: true,
     logger: (message: { status?: string; progress?: number }) => {
       if (message.status === 'recognizing text' && typeof message.progress === 'number') {

@@ -12,7 +12,7 @@ function PhoneMock({ lang }: { lang: Lang }) {
   return (
     <div className="nx-phone" aria-hidden="true">
       <div className="nx-phone-screen">
-        <img className="nx-phone-photo" src="/room-preview.jpg" alt="" />
+        <img className="nx-phone-photo" src={`${import.meta.env.BASE_URL}room-preview.jpg`} alt="" />
         <div className="nx-phone-scene" />
         <div className="nx-phone-top">
           <span>NEXUS</span>

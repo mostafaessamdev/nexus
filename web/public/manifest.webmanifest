@@ -2,9 +2,17 @@
   "name": "NEXUS",
   "short_name": "NEXUS",
   "description": "A visual assistant for blind and low-vision people.",
-  "start_url": "/#/app",
+  "start_url": "./#/app",
   "display": "standalone",
   "background_color": "#04060A",
   "theme_color": "#04060A",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "scope": "./"
 }

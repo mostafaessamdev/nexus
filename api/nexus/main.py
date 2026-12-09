@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
@@ -27,6 +28,23 @@ MAX_QUESTION_CHARS = 500
 
 limiter = Limiter(settings.rate_per_min, settings.daily_cap)
 app = FastAPI(title="NEXUS API", version=VERSION, docs_url=None, redoc_url=None, openapi_url=None)
+
+# The public frontend is a static build on GitHub Pages, so the API has to answer
+# cross-origin preflights from that origin. NEXUS_ALLOWED_ORIGINS adds more.
+DEFAULT_ORIGINS = [
+    "https://mostafaessamdev.github.io",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:8137",
+    "http://127.0.0.1:8137",
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(dict.fromkeys(DEFAULT_ORIGINS + settings.allowed_origins)),
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Accept", "x-nexus-key"],
+    max_age=86400,
+)
 
 
 class AiRequest(BaseModel):

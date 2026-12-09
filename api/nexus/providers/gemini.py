@@ -94,15 +94,19 @@ class GeminiProvider:
         parts: list[dict] = [{"text": prompt}]
         if image is not None:
             parts.append({"inline_data": {"mime_type": image.mime, "data": image.data}})
+        generation: dict = {
+            "maxOutputTokens": max_output_tokens,
+            "temperature": 0.3,
+        }
+        # measured: without this the flash models spend ~1300 thinking tokens and add ~7s.
+        # The -lite models reject the field outright (400 invalid argument), so it is
+        # only sent where it is accepted.
+        if "lite" not in self.model.lower():
+            generation["thinkingConfig"] = {"thinkingBudget": 0}
         return {
             "contents": [{"role": "user", "parts": parts}],
             "systemInstruction": {"parts": [{"text": system}]},
-            "generationConfig": {
-                "maxOutputTokens": max_output_tokens,
-                "temperature": 0.3,
-                # measured: without this the model spends ~1300 thinking tokens and adds ~7s
-                "thinkingConfig": {"thinkingBudget": 0},
-            },
+            "generationConfig": generation,
         }
 
     def _interactions_body(self, system: str, prompt: str, image: Optional[ImageIn], max_output_tokens: int) -> dict:
@@ -165,17 +169,22 @@ def _parse_interactions(body, fallback_model: str):
 def _error_from_response(status_code: int, body) -> ProviderError:
     message = ""
     reason = ""
+    quota_ids: list[str] = []
     if isinstance(body, dict):
         error = body.get("error")
         if isinstance(error, dict):
             message = str(error.get("message") or "")
             details = error.get("details") or []
             for item in details:
-                if isinstance(item, dict) and item.get("reason"):
+                if not isinstance(item, dict):
+                    continue
+                if item.get("reason"):
                     reason = str(item["reason"])
-        elif isinstance(error, str):
-            message = error
-    lowered = f"{message} {reason}".lower()
+                for violation in item.get("violations") or []:
+                    if isinstance(violation, dict) and violation.get("quotaId"):
+                        quota_ids.append(str(violation["quotaId"]))
+    lowered = f"{message} {reason} {' '.join(quota_ids)}".lower()
+    per_day = any("perday" in q.lower() or "per_day" in q.lower() for q in quota_ids)
 
     if status_code == 404 or "not_found" in lowered or "is not found" in lowered:
         return ProviderError(
@@ -184,6 +193,17 @@ def _error_from_response(status_code: int, body) -> ProviderError:
             502,
         )
     if status_code == 429 or "resource_exhausted" in lowered or "quota" in lowered or "rate limit" in lowered:
+        # A per-day free-tier quota does not clear in half a minute, so say so
+        # plainly instead of telling the user to retry. A per-minute limit does.
+        if per_day or "per day" in lowered:
+            return ProviderError(
+                "quota_exhausted",
+                "The daily free limit for this model is used up. It resets at midnight Pacific time, "
+                "around 10:00 in the morning Cairo time. Until then, a paid Gemini key or a different "
+                "model removes the limit.",
+                429,
+                retry_after=3600,
+            )
         return ProviderError(
             "rate_limited",
             "The model is rate limited right now. Wait about half a minute and try again.",
