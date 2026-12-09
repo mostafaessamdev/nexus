@@ -349,8 +349,9 @@ a { color: inherit; }
   align-items: center;
   gap: 10px;
   padding: calc(var(--nx-safe-t) + 10px) 16px 10px;
-  background: color-mix(in srgb, var(--nx-base) 82%, transparent);
-  backdrop-filter: blur(16px) saturate(140%);
+  /* Opaque on purpose, like the tab bar: scrolled content must not read through. */
+  background: var(--nx-base);
+  box-shadow: 0 8px 20px rgba(4, 6, 10, 0.45);
   border-bottom: 1px solid var(--nx-line);
 }
 
