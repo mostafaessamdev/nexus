@@ -67,7 +67,7 @@ export function ExploreView({ prefs, camera, capture, setCapture, apiKey, onReco
       setBusy(true);
       setError(null);
       setResult(null);
-      announce(tt('describing'));
+      announce(tt('disclose.send') + ' ' + tt('describing'));
       try {
         const response = await callAi({
           op: 'describe',
@@ -108,6 +108,7 @@ export function ExploreView({ prefs, camera, capture, setCapture, apiKey, onReco
           camera={camera}
           capture={capture}
           busy={busy}
+          notice={{ id: 'nx-notice-explore', text: tt('disclose.ai'), demo: tt('disclose.demo') }}
           onShutter={shoot}
           onFile={async (file) => {
             const shot = await grabFile(file);
@@ -267,6 +268,7 @@ export function ReadView({ prefs, camera, capture, setCapture, apiKey, onRecord,
         camera={camera}
         capture={capture}
         busy={busy}
+        notice={{ id: 'nx-notice-read', text: tt('disclose.local'), demo: tt('disclose.demo') }}
         onShutter={shoot}
         onFile={async (file) => {
           const shot = await grabFile(file);
@@ -367,7 +369,7 @@ export function AskView({ prefs, camera, capture, setCapture, apiKey, onRecord, 
       setBusy(true);
       setError(null);
       setAnswer(null);
-      announce(tt('answering'));
+      announce(tt('disclose.send') + ' ' + tt('answering'));
       try {
         const response = await callAi({
           op: 'ask',
@@ -419,6 +421,7 @@ export function AskView({ prefs, camera, capture, setCapture, apiKey, onRecord, 
         camera={camera}
         capture={capture}
         busy={busy}
+        notice={{ id: 'nx-notice-ask', text: tt('disclose.ai'), demo: tt('disclose.demo') }}
         onShutter={() => {
           const shot = camera.capture();
           if (!shot) {
