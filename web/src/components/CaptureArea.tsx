@@ -23,9 +23,10 @@ interface Props {
     none: string;
     retake: string;
   };
+  notice?: { id: string; text: string; demo: string };
 }
 
-export default function CaptureArea({ camera, capture, busy, onShutter, onFile, onRetake, labels }: Props) {
+export default function CaptureArea({ camera, capture, busy, onShutter, onFile, onRetake, labels, notice }: Props) {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const live = camera.status === 'live';
 
@@ -66,8 +67,42 @@ export default function CaptureArea({ camera, capture, busy, onShutter, onFile, 
         )}
       </div>
 
+      {notice && (
+        <div
+          id={notice.id}
+          role="note"
+          style={{
+            marginTop: 12,
+            padding: '12px 14px',
+            borderRadius: 'var(--nx-radius-sm)',
+            border: '1px solid var(--nx-line-2)',
+            background: 'var(--nx-card-2)',
+          }}
+        >
+          <p style={{ margin: 0, fontSize: '0.86rem', lineHeight: 1.55, color: 'var(--nx-text)' }}>{notice.text}</p>
+          <p
+            style={{
+              margin: '8px 0 0',
+              paddingTop: 8,
+              borderTop: '1px solid var(--nx-line)',
+              fontSize: '0.82rem',
+              lineHeight: 1.55,
+              color: 'var(--nx-amber)',
+              fontWeight: 500,
+            }}
+          >
+            {notice.demo}
+          </p>
+        </div>
+      )}
+
       <div className="nx-cam-controls">
-        <button type="button" className="nx-cam-btn" onClick={() => fileRef.current?.click()}>
+        <button
+          type="button"
+          className="nx-cam-btn"
+          onClick={() => fileRef.current?.click()}
+          aria-describedby={notice ? notice.id : undefined}
+        >
           <UploadIcon size={20} />
           {labels.upload}
         </button>
@@ -83,6 +118,7 @@ export default function CaptureArea({ camera, capture, busy, onShutter, onFile, 
             data-busy={busy}
             onClick={onShutter}
             aria-label={labels.capture}
+            aria-describedby={notice ? notice.id : undefined}
             disabled={busy || (!live && !capture)}
           />
         )}
